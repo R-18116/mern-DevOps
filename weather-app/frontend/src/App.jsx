@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import axios from 'axios';
-import { Search, Droplets, Wind, CloudRain } from 'lucide-react';
+import { Search, Droplets, Wind } from 'lucide-react';
 import './index.css';
 
 function App() {
@@ -13,13 +13,11 @@ function App() {
     if (!searchCity) return;
     setLoading(true);
     setError('');
-    
+
     try {
-      // In development, this contacts the Node.js backend proxy
-      // Port 5000 is used since docker API serves on 5000, 
-      // but we should use a relative URL if both are behind NGINX. 
-      // For a simple local setup we assume the backend runs on localhost:5000
-      const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+      // ✅ FIXED: Use EC2 IP instead of localhost
+      const apiUrl = import.meta.env.VITE_API_URL || 'http://3.137.147.114:5000';
+
       const response = await axios.get(`${apiUrl}/api/weather?city=${searchCity}`);
       setWeather(response.data);
     } catch (err) {
@@ -64,11 +62,11 @@ function App() {
           <div className="weather-info">
             <h2 className="city-name">{weather.city}</h2>
             <div className="condition">{weather.condition}</div>
-            
+
             <div className="temperature">
               {weather.temperature}<span className="unit">°C</span>
             </div>
-            
+
             <div className="details">
               <div className="detail-item">
                 <Droplets size={20} color="#94a3b8" />
